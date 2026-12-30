@@ -24,8 +24,9 @@
     slider.value = music.volume;
 
     function label() {
-        button.textContent = failed ? 'No music' : music.muted ? 'Unmute' : music.paused ? 'Play music' : 'Mute';
+        button.textContent = failed ? 'Music unavailable' : music.muted ? 'Turn music on' : music.paused ? 'Play music' : 'Turn music off';
         button.disabled = failed;
+        button.setAttribute('aria-pressed', String(!failed && !music.muted));
     }
 
     function playMusic() {

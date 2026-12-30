@@ -1,4 +1,4 @@
-const CACHE_NAME = 'block-drop-shell-v5';
+const CACHE_NAME = 'block-drop-shell-v6';
 const APP_SHELL = [
   './index.html',
   './manifest.webmanifest',
