@@ -1,0 +1,4 @@
+exclude:
+  - "Tetris Theme.mp3"
+  - "music.mp3"
+  - ".vscode"
