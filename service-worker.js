@@ -1,10 +1,12 @@
-const CACHE_NAME = 'block-drop-shell-v3';
+const CACHE_NAME = 'block-drop-shell-v4';
 const APP_SHELL = [
   './index.html',
   './manifest.webmanifest',
   './app-icon.svg',
   './app-icon-192.png',
-  './app-icon-512.png'
+  './app-icon-512.png',
+  './music.js',
+  './music.mp3'
 ];
 
 self.addEventListener('install', event => {
