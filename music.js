@@ -24,8 +24,15 @@
     slider.value = music.volume;
 
     function label() {
-        button.textContent = failed ? 'No music' : music.muted ? 'Unmute' : 'Mute';
+        button.textContent = failed ? 'No music' : music.muted ? 'Unmute' : music.paused ? 'Play music' : 'Mute';
         button.disabled = failed;
+    }
+
+    function playMusic() {
+        music.play().catch(error => {
+            button.title = `Music playback failed: ${error.message}`;
+            label();
+        });
     }
 
     function save() {
@@ -36,7 +43,7 @@
 
     // Play only while the game is running and the tab is visible
     function sync() {
-        if (started && !failed && overlay.hidden && !document.hidden) music.play().catch(() => { });
+        if (started && !failed && overlay.hidden && !document.hidden) playMusic();
         else music.pause();
     }
 
@@ -44,9 +51,23 @@
         music.muted = !music.muted;
         label();
         save();
+        sync();
     }
 
-    button.addEventListener('click', () => { toggleMute(); button.blur(); });
+    button.addEventListener('click', () => {
+        if (music.muted) {
+            music.muted = false;
+            started = true;
+            save();
+            playMusic();
+        } else if (music.paused) {
+            started = true;
+            playMusic();
+        } else {
+            toggleMute();
+        }
+        button.blur();
+    });
     slider.addEventListener('input', () => { music.volume = Number(slider.value); save(); });
     // Give the keyboard back to the game
     slider.addEventListener('change', () => slider.blur());
@@ -64,6 +85,16 @@
     document.addEventListener('visibilitychange', sync);
     // The game shows the overlay on pause and game over
     new MutationObserver(sync).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
-    music.addEventListener('error', () => { failed = true; label(); });
+    music.addEventListener('playing', () => { button.removeAttribute('title'); label(); });
+    music.addEventListener('pause', label);
+    music.addEventListener('error', () => {
+        failed = true;
+        button.title = 'The music file could not be loaded.';
+        label();
+    });
+    document.querySelector('#overlay-action').addEventListener('click', () => {
+        started = true;
+        if (!music.muted && !failed) playMusic();
+    });
     label();
 })();
